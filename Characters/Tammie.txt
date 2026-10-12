@@ -1,0 +1,7 @@
+Name: Tammie
+Vitality: 9
+Strength: 10
+Agility: 8
+Charisma: 11
+Intelligence: 15
+Wisdom: 12

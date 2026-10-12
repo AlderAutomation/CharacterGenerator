@@ -1,0 +1,7 @@
+Name: Azam
+Vitality: 9
+Strength: 9
+Agility: 14
+Charisma: 9
+Intelligence: 9
+Wisdom: 11

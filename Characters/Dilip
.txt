@@ -1,0 +1,8 @@
+Name: Dilip
+
+Vitality: 12
+Strength: 10
+Agility: 16
+Charisma: 8
+Intelligence: 16
+Wisdom: 8

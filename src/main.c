@@ -10,42 +10,51 @@
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
 
+bool UserProvidedNameBTNPressed;
+bool RandomNameBtnPressed;
+bool SaveBTNPressed;
+bool RetryBTNPressed;
+bool ShowNameInput; 
+bool RandomizeName; 
+bool editName; 
+bool nameConfirmed; 
 
-int main () {
+int randomName; 
 
-	InitWindow(700, 500, "Character Gen"); 
-	SetTargetFPS(60); 
+char vitality[20]; 
+char strength[20]; 
+char agility[20];
+char charisma[20]; 
+char intelligence[24]; 
+char wisdom[20];
 
-    // layout_name: controls initialization
-    bool UserProvidedNameBTNPressed = false;
-    bool RandomNameBtnPressed = false;
-    bool SaveBTNPressed = false;
-    bool RetryBTNPressed = false;	
-	bool ShowNameInput = false; 
-	bool RandomizeName = false; 
-	bool editName = false; 
-	bool nameConfirmed = false; 
+int vit; 
+int str;
+int agi;
+int cha;
+int intel; 
+int wis; 
+
+
+void resetVariables() {
+	UserProvidedNameBTNPressed = false;
+	RandomNameBtnPressed = false;
+	SaveBTNPressed = false;
+	RetryBTNPressed = false;	
+	ShowNameInput = false; 
+	RandomizeName = false; 
+	editName = false; 
+	nameConfirmed = false; 
 	
-	char name[100]; 
-	char greet[128] = "Hello, "; 
+	randomName = GetRandomValue(1, 19947); 
 
-	int randomName = GetRandomValue(1, 19477); 
-	char buffer[100]; 
+	vit = GetRandomValue(8, 16); 
+	str = GetRandomValue(8, 16); 
+	agi = GetRandomValue(8, 16); 
+	cha = GetRandomValue(8, 16); 
+	intel = GetRandomValue(8, 16); 
+	wis = GetRandomValue(8, 16);
 	
-	char vitality[20]; 
-	char strength[20]; 
-	char agility[20];
-	char charisma[20]; 
-	char intelligence[24]; 
-	char wisdom[20];
-	
-	int vit = GetRandomValue(8, 16); 
-	int str = GetRandomValue(8, 16); 
-	int agi = GetRandomValue(8, 16); 
-	int cha = GetRandomValue(8, 16); 
-	int intel = GetRandomValue(8, 16); 
-	int wis = GetRandomValue(8, 16); 
-
 	snprintf(vitality, sizeof(vitality), "Vitality: %d", vit);
     snprintf(strength, sizeof(strength), "Strength: %d", str);
 	snprintf(agility, sizeof(agility), "Agility: %d", agi);
@@ -53,6 +62,21 @@ int main () {
 	snprintf(intelligence, sizeof(intelligence), "Intelligence: %d", intel);
 	snprintf(wisdom, sizeof(wisdom), "Wisdom: %d", wis);
 
+}
+
+
+int main () {
+
+	InitWindow(700, 500, "Character Gen"); 
+	SetTargetFPS(60); 
+
+    resetVariables(); 
+
+	char name[100]; 
+	char greet[128]; 
+
+	char buffer[100]; 
+	
 	while (!WindowShouldClose()) {
 
 		// Update Logic 
@@ -99,9 +123,9 @@ int main () {
 				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
 				GuiEnable(); 
 
-				FILE *fp = fopen("./names.txt", "r"); 
+				FILE *readFilePtr = fopen("./names.txt", "r"); 
 
-				if (fp == NULL) {
+				if (readFilePtr == NULL) {
 					printf("failed to open names.txt"); 
 
 					return 1; 
@@ -109,16 +133,15 @@ int main () {
 
 				for (int i = 0 ; i < randomName+1; i ++ ){
 					
-					fgets(buffer, sizeof(buffer), fp); 
+					fgets(buffer, sizeof(buffer), readFilePtr); 
 
 					if (i == randomName) {
 						strcpy(name, buffer); 
 					}
 				}
 
+				fclose(readFilePtr); 
 
-				// TODO select randomName from file 
-				
 				strcpy(greet, "Hello, "); 
 				nameConfirmed = true;
 
@@ -141,12 +164,33 @@ int main () {
             	SaveBTNPressed = GuiButton((Rectangle){ 48, 420, 120, 24 }, "Save"); 
             	RetryBTNPressed = GuiButton((Rectangle){ 224, 420, 120, 24 }, "Retry"); 
 			}
+			
+			if (SaveBTNPressed) {
+				
+				name[strcspn(name, "\n")] = '\0';
 
+				char outFileName[100]; 
+				snprintf(outFileName, sizeof(outFileName), "Characters/%s.txt", name); 
 
-		EndDrawing(); 
+				FILE *writeFilePtr = fopen(outFileName, "w"); 
 
+				fprintf(writeFilePtr, "Name: %s\n", name); 
+				fprintf(writeFilePtr, "%s\n", vitality); 
+				fprintf(writeFilePtr, "%s\n", strength);
+				fprintf(writeFilePtr, "%s\n", agility);
+				fprintf(writeFilePtr, "%s\n", charisma);
+				fprintf(writeFilePtr, "%s\n", intelligence);
+				fprintf(writeFilePtr, "%s\n", wisdom);
+
+				fclose(writeFilePtr); 
+			}
+
+			if (RetryBTNPressed) {
+				resetVariables(); 
+			}
+
+		EndDrawing();
 	}
-
 
 	CloseWindow(); 
 

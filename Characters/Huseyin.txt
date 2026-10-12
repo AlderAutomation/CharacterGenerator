@@ -1,0 +1,7 @@
+Name: Huseyin
+Vitality: 16
+Strength: 8
+Agility: 10
+Charisma: 12
+Intelligence: 15
+Wisdom: 13

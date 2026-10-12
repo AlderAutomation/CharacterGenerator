@@ -1,0 +1,2 @@
+Lanette
+Vitality: 15Strength: 13Agility: 11Charisma: 11Intelligence: 9Wisdom: 13

@@ -1,0 +1,8 @@
+Name: Cayetano
+
+Vitality: 11
+Strength: 13
+Agility: 11
+Charisma: 8
+Intelligence: 10
+Wisdom: 14

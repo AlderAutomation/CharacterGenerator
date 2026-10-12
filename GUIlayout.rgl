@@ -1,0 +1,24 @@
+#
+# rgl layout text file (v4.0) - raygui layout file generated using rGuiLayout
+#
+# Number of controls:     14
+#
+# Ref. window:    r <x> <y> <width> <height>
+# Anchor info:    a <id> <name> <posx> <posy> <enabled>
+# Control info:   c <id> <type> <name> <rectangle> <anchor_id> <text>
+#
+r 0 40 -1 -1
+c 000 4 WelcomeLabel 40 40 400 40 0 Welcome Adventurer! Would  you like to provide a name or be given a name?
+c 001 5 UserProvidedNameBTN 48 104 120 24 0 Own Name
+c 002 5 RandomNameBtn 224 104 120 24 0 Give me a Name
+c 003 4 GreetLBL 48 168 120 24 0 Hello, NAME
+c 004 4 secondGreetLBL 48 192 168 24 0 Here are your current stats: 
+c 005 4 vitalityLBL 48 232 120 24 0 SAMPLE TEXT
+c 006 4 strengthLBL 48 264 120 24 0 SAMPLE TEXT
+c 007 4 agilityLBL 48 296 120 24 0 SAMPLE TEXT
+c 008 4 CharismaLBL 48 328 120 24 0 SAMPLE TEXT
+c 009 4 IntelligenceLBL 48 360 120 24 0 SAMPLE TEXT
+c 010 4 WisdomLBL 48 392 120 24 0 SAMPLE TEXT
+c 011 4 SaveOrRedoLBL 48 424 504 32 0 Would you like to Save this information to parchment? Or would you like to retry this process? 
+c 012 5 SaveBTN 48 472 120 24 0 Save
+c 013 5 RetryBTN 224 472 120 24 0 Retry

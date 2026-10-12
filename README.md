@@ -1,19 +1,19 @@
 # Character Genererator  
-Building an app to help with character creation ideas.  
 
+ReBuilding an app to help with character creation ideas. I had originally built this app in 2024 while in a Cpp class at Uni. Now I am rebuilding it in C and giving it a Raylib GUI (originally was CLI only).  
 
-### Output Requirements  
-- Randomly generated stats  
-- Randomly generated name 
-- Potential backstory generation  
-
-### Program Requirements  
-- Stats generation
-    - Random functiosn or the Dice app that I previously made  
-    - Should probably have a minimum and maximum amount (this could be done in the dice app)  
+## Functional Requirements  
+- Randomly generated stats   
+    - Random functions   
+    - Should probably have a minimum and maximum amount    
     - should prolly have a max mean to prevent OP'ness  
-- Name generation  
-    - possibly random selection from large store of names  
-    - possibly some form of logic to create names  
-- A store of backstories or keywords to create backstory  
-- learn make files ... again
+- Randomly generated or user provided name   
+    - random selection from large store of names   
+    - User input  
+- Possibly a backstory generation tool   
+
+## Technical Requirements
+- C programming  
+- Raylib/Raygui for the gui 
+
+

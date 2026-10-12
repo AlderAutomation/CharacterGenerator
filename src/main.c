@@ -1,163 +1,128 @@
-#include<stdio.h>
-#include<fstream>
-#include<cctype>
+// Matthew Heltman 
+// Oct 11 2026
+//
+// An app for randomized character generations 
 
-#include "name.h"
+#include <string.h>
 
+#include "raylib.h"
 
-// Prototypes
-void printStats(std::string name, int vitality, int strength, int agility, 
-                int charisma, int intellegence, int wisdom);
-std::string setName();
-bool saveOrReroll(std::string name, int vitality, int strength, int agility, 
-                int charisma, int intellegence, int wisdom);
-void saveCharacterToFile(std::string name, int vitality, int strength, int agility, 
-                int charisma, int intellegence, int wisdom);
-void clearScreen();
+#define RAYGUI_IMPLEMENTATION
+#include "raygui.h"
 
 
-// TODO setup a stat min / max amount so that dont get all six stats maxed or min'd
-// TODO point to the actuall dice class so i dont have to update both. 
-// TODO make a central repo for all my "modules" chargen and Dice 
-// TODO refactor Name class to match dice code quality
+int main () {
+
+	InitWindow(700, 500, "Character Gen"); 
+	SetTargetFPS(60); 
+
+    // layout_name: controls initialization
+    bool UserProvidedNameBTNPressed = false;
+    bool RandomNameBtnPressed = false;
+    bool SaveBTNPressed = false;
+    bool RetryBTNPressed = false;	
+	bool ShowNameInput = false; 
+	bool RandomizeName = false; 
+	bool editName = false; 
+	bool nameConfirmed = false; 
+	
+	char name[99]; 
+	char greet[128] = "Hello, "; 
+	
+	char vitality[20]; 
+	char strength[20]; 
+	char agility[20];
+	char charisma[20]; 
+	char intelligence[24]; 
+	char wisdom[20];
+	
+	int vit = GetRandomValue(8, 16); 
+	int str = GetRandomValue(8, 16); 
+	int agi = GetRandomValue(8, 16); 
+	int cha = GetRandomValue(8, 16); 
+	int intel = GetRandomValue(8, 16); 
+	int wis = GetRandomValue(8, 16); 
+
+	snprintf(vitality, sizeof(vitality), "Vitality: %d", vit);
+    snprintf(strength, sizeof(strength), "Strength: %d", str);
+	snprintf(agility, sizeof(agility), "Agility: %d", agi);
+	snprintf(charisma, sizeof(charisma), "Charisma: %d", cha);
+	snprintf(intelligence, sizeof(intelligence), "Intelligence: %d", intel);
+	snprintf(wisdom, sizeof(wisdom), "Wisdom: %d", wis);
+
+	while (!WindowShouldClose()) {
+
+		// Update Logic 
+		if (UserProvidedNameBTNPressed) {
+			ShowNameInput = true; 
+			
+		}
+
+		if (RandomNameBtnPressed) {
+			RandomizeName = true; 
+		}
+
+		BeginDrawing(); 
+
+            ClearBackground(GetColor(GuiGetStyle(DEFAULT, BACKGROUND_COLOR))); 
+
+            // raygui: controls drawing
+            //----------------------------------------------------------------------------------
+            GuiLabel((Rectangle){ 48, 20, 400, 40 }, "Welcome Adventurer! Would you like to provide a name or be given a name?");
+
+			if (ShowNameInput) {
+				GuiDisable(); 
+				RandomNameBtnPressed = GuiButton((Rectangle){ 224, 50, 120, 24 }, "Give me a Name"); 
+				GuiEnable(); 
+			} else {
+				RandomNameBtnPressed = GuiButton((Rectangle){ 224, 50, 120, 24 }, "Give me a Name"); 
+			}
+
+			if (RandomizeName) {
+				GuiDisable(); 
+				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
+				GuiEnable(); 
+			} else {
+				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
+			}
+
+			if (ShowNameInput) {
+				GuiLabel((Rectangle){48, 90, 200, 24}, "Please enter your name: ");
+				if (GuiTextBox((Rectangle){224, 90, 200, 24}, name, sizeof(name), editName)) {
+					editName = !editName; 
+				} 
+
+				if (GuiButton((Rectangle){48, 120, 120, 24}, "Confirm")) {
+					strcpy(greet, "Hello, "); 
+					editName = false; 
+					nameConfirmed = true; 
+
+					strcat(greet, name); 
+				}
+			}
+
+			if (nameConfirmed) {
+	            GuiLabel((Rectangle){ 48, 150, 120, 24 }, greet);
+    	        GuiLabel((Rectangle){ 48, 180, 168, 24 }, "Here are your current stats: ");
+        	    GuiLabel((Rectangle){ 48, 210, 120, 24 }, vitality);
+	            GuiLabel((Rectangle){ 48, 240, 120, 24 }, strength);
+    	        GuiLabel((Rectangle){ 48, 270, 120, 24 }, agility);
+        	    GuiLabel((Rectangle){ 48, 300, 120, 24 }, charisma);
+	            GuiLabel((Rectangle){ 48, 330, 120, 24 }, intelligence);
+    		    GuiLabel((Rectangle){ 48, 360, 120, 24 }, wisdom);
+            	GuiLabel((Rectangle){ 48, 390, 504, 32 }, "Would you like to Save this information to parchment? Or would you like to retry this process? ");
+            	SaveBTNPressed = GuiButton((Rectangle){ 48, 420, 120, 24 }, "Save"); 
+            	RetryBTNPressed = GuiButton((Rectangle){ 224, 420, 120, 24 }, "Retry"); 
+			}
 
 
-int main() {
+		EndDrawing(); 
 
-    clearScreen();
-
-    Dice charGenDie(16);
-    charGenDie.setMinVal(8);
-
-    bool isCreating = true; 
-
-    while (isCreating) {
-    
-        std::string name = setName();
-
-        int vitality = charGenDie.roll();
-        int strength = charGenDie.roll();
-        int agility = charGenDie.roll();
-        int charisma = charGenDie.roll();
-        int intellegence = charGenDie.roll();
-        int wisdom = charGenDie.roll();
-
-        printStats(name, vitality, strength, agility, charisma, intellegence, wisdom);
-
-        isCreating = saveOrReroll(name, vitality, strength, agility, charisma, intellegence, wisdom);
-    }
+	}
 
 
-    return 0; 
-}
+	CloseWindow(); 
 
+	return 0; 
 
-void printStats (std::string name, int vitality, int strength, int agility, 
-                int charisma, int intellegence, int wisdom) {
-    std::cout << "Hello " << name << "." << std::endl;
-    std::cout << "Here are your current stats: \n\n"
-        << "Vitality: " << vitality << "\n"
-        << "Strength: " << strength << "\n"
-        << "Agility: " << agility << "\n"
-        << "Charisma: " << charisma << "\n"
-        << "Intellegence: " << intellegence << "\n"
-        << "Wisdom: " << wisdom << "\n";
-}
-
-
-std::string setName() {
-    NameGen ng;
-
-    char nameingChoice;
-    std::string name;
-    bool naming = true;
-
-    std::cout << "Welcome Player! ";
-
-    while (naming) {
-        std::cout << "Would you like to (C)hoose a name or be (G)iven one?: \n";
-        std::cin >> nameingChoice;
-        nameingChoice = toupper(nameingChoice);
-        clearScreen();
-
-        if (nameingChoice == 'C' ){
-            std::cout << "That is probably a wise choice." <<
-                        " Very well please provide to me your name: \n";
-            std::cin >> name;
-            naming = false;
-        } else if (nameingChoice == 'G') {
-            name = ng.generate();
-            std::cout << "Excellent choice! Behold I will call you: " 
-                      << name << "!\n" << std::endl;
-            naming = false;
-        } else {
-            std::cout << "Please only choose C or G on your keyboard in order to proceed. \n";
-            name = "NoName";
-        }
-    }
-
-    return name;
-}
-
-
-bool saveOrReroll(std::string name, int vitality, int strength, int agility, 
-                int charisma, int intellegence, int wisdom)
-{
-    char input = 'A';
-    bool isSaving = true; 
-
-    while (isSaving) {
-        std::cout << "\nWould you like me to (S)ave this information to parchment? Or would you like to (R)etry this process? ";
-        std::cin >> input; 
-        input = toupper(input);
-
-        if ( input == 'S' ){
-            clearScreen();
-            std::cout << "We will save! Good luck Adventurer " << name << "!";
-            saveCharacterToFile(name, vitality, strength, agility, charisma, intellegence, wisdom);
-            isSaving = false; 
-            return false; 
-        } else if ( input == 'R' ) {
-            clearScreen(); 
-            std::cout << "We will try again! "; 
-            isSaving = false; 
-            return true;
-        } else {
-            std::cout << "Please only choose S or R on your keyboard in order to proceed. \n";
-            isSaving = true; 
-        }
-    }
-
-    return isSaving; 
-}
-
-
-void saveCharacterToFile(std::string name, int vitality, int strength, int agility, 
-                int charisma, int intellegence, int wisdom)
-{
-    std::ofstream outputFile;
-    std::string saveFileName = "/home/picard/Nextcloud/Downloads/" + name + ".txt";
-
-    outputFile.open(saveFileName);
-
-    if (!outputFile) {
-        std::cout << "There was an error opening the file to save your Character" << std::endl;
-    }
-
-    outputFile << "Name: " << name << std::endl; 
-    outputFile << "Vitality: " << vitality << std::endl; 
-    outputFile << "Strength: " << strength << std::endl; 
-    outputFile << "Agility: " << agility << std::endl;
-    outputFile << "Charisma: " << charisma << std::endl; 
-    outputFile << "Intelligence: " << intellegence << std::endl;
-    outputFile << "Wisdom: " << wisdom  << std::endl; 
-}
-
-
-void clearScreen() {
-    #ifdef _WIN32
-        system("cls");
-    #elif __linux__
-        system("clear");
-    #endif
 }

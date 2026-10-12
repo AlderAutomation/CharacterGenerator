@@ -1,0 +1,7 @@
+Name: sfghjsj
+Vitality: 11
+Strength: 14
+Agility: 13
+Charisma: 13
+Intelligence: 13
+Wisdom: 9

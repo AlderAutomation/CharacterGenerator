@@ -1,0 +1,7 @@
+Name: sfghrtyrtyr
+Vitality: 14
+Strength: 12
+Agility: 8
+Charisma: 16
+Intelligence: 15
+Wisdom: 11

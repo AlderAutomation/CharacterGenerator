@@ -21,6 +21,8 @@ bool nameConfirmed;
 
 int randomName; 
 
+char name[100]; 
+
 char vitality[20]; 
 char strength[20]; 
 char agility[20];
@@ -48,6 +50,8 @@ void resetVariables() {
 	
 	randomName = GetRandomValue(1, 19947); 
 
+	strcpy(name, ""); 
+
 	vit = GetRandomValue(8, 16); 
 	str = GetRandomValue(8, 16); 
 	agi = GetRandomValue(8, 16); 
@@ -72,7 +76,7 @@ int main () {
 
     resetVariables(); 
 
-	char name[100]; 
+
 	char greet[128]; 
 
 	char buffer[100]; 

@@ -26,8 +26,11 @@ int main () {
 	bool editName = false; 
 	bool nameConfirmed = false; 
 	
-	char name[99]; 
+	char name[100]; 
 	char greet[128] = "Hello, "; 
+
+	int randomName = GetRandomValue(1, 19477); 
+	char buffer[100]; 
 	
 	char vitality[20]; 
 	char strength[20]; 
@@ -74,19 +77,7 @@ int main () {
 				GuiDisable(); 
 				RandomNameBtnPressed = GuiButton((Rectangle){ 224, 50, 120, 24 }, "Give me a Name"); 
 				GuiEnable(); 
-			} else {
-				RandomNameBtnPressed = GuiButton((Rectangle){ 224, 50, 120, 24 }, "Give me a Name"); 
-			}
 
-			if (RandomizeName) {
-				GuiDisable(); 
-				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
-				GuiEnable(); 
-			} else {
-				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
-			}
-
-			if (ShowNameInput) {
 				GuiLabel((Rectangle){48, 90, 200, 24}, "Please enter your name: ");
 				if (GuiTextBox((Rectangle){224, 90, 200, 24}, name, sizeof(name), editName)) {
 					editName = !editName; 
@@ -99,7 +90,43 @@ int main () {
 
 					strcat(greet, name); 
 				}
+			} else {
+				RandomNameBtnPressed = GuiButton((Rectangle){ 224, 50, 120, 24 }, "Give me a Name"); 
 			}
+
+			if (RandomizeName) {
+				GuiDisable(); 
+				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
+				GuiEnable(); 
+
+				FILE *fp = fopen("./names.txt", "r"); 
+
+				if (fp == NULL) {
+					printf("failed to open names.txt"); 
+
+					return 1; 
+				}
+
+				for (int i = 0 ; i < randomName+1; i ++ ){
+					
+					fgets(buffer, sizeof(buffer), fp); 
+
+					if (i == randomName) {
+						strcpy(name, buffer); 
+					}
+				}
+
+
+				// TODO select randomName from file 
+				
+				strcpy(greet, "Hello, "); 
+				nameConfirmed = true;
+
+				strcat(greet, name); 
+			} else {
+				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
+			}
+
 
 			if (nameConfirmed) {
 	            GuiLabel((Rectangle){ 48, 150, 120, 24 }, greet);

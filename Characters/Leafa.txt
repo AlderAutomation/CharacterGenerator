@@ -1,0 +1,7 @@
+Name: Leafa
+Vitality: 12
+Strength: 16
+Agility: 14
+Charisma: 10
+Intelligence: 16
+Wisdom: 13

@@ -1,203 +1,46 @@
-// Matthew Heltman 
-// Oct 11 2026
-//
-// An app for randomized character generations 
+#include <gtk/gtk.h>
 
-#include <string.h>
-
-#include "raylib.h"
-
-#define RAYGUI_IMPLEMENTATION
-#include "raygui.h"
-
-bool UserProvidedNameBTNPressed;
-bool RandomNameBtnPressed;
-bool SaveBTNPressed;
-bool RetryBTNPressed;
-bool ShowNameInput; 
-bool RandomizeName; 
-bool editName; 
-bool nameConfirmed; 
-
-int randomName; 
-
-char name[100]; 
-
-char vitality[20]; 
-char strength[20]; 
-char agility[20];
-char charisma[20]; 
-char intelligence[24]; 
-char wisdom[20];
-
-int vit; 
-int str;
-int agi;
-int cha;
-int intel; 
-int wis; 
-
-
-void resetVariables() {
-	UserProvidedNameBTNPressed = false;
-	RandomNameBtnPressed = false;
-	SaveBTNPressed = false;
-	RetryBTNPressed = false;	
-	ShowNameInput = false; 
-	RandomizeName = false; 
-	editName = false; 
-	nameConfirmed = false; 
-	
-	randomName = GetRandomValue(1, 19947); 
-
-	strcpy(name, ""); 
-
-	vit = GetRandomValue(8, 16); 
-	str = GetRandomValue(8, 16); 
-	agi = GetRandomValue(8, 16); 
-	cha = GetRandomValue(8, 16); 
-	intel = GetRandomValue(8, 16); 
-	wis = GetRandomValue(8, 16);
-	
-	snprintf(vitality, sizeof(vitality), "Vitality: %d", vit);
-    snprintf(strength, sizeof(strength), "Strength: %d", str);
-	snprintf(agility, sizeof(agility), "Agility: %d", agi);
-	snprintf(charisma, sizeof(charisma), "Charisma: %d", cha);
-	snprintf(intelligence, sizeof(intelligence), "Intelligence: %d", intel);
-	snprintf(wisdom, sizeof(wisdom), "Wisdom: %d", wis);
-
+static void click_cb (GtkButton *btn, GtkWindow *win) {
+	gtk_window_destroy(win);  
 }
 
 
-int main () {
+static void app_activate(GApplication *app, gpointer *user_data){
+	g_print ("GtkApplication is activated. \n");
 
-	InitWindow(700, 500, "Character Gen"); 
-	SetTargetFPS(60); 
+	GtkWidget *win; 
+	GtkWidget *box; 
+	GtkWidget *label; 
+	GtkWidget *btn; 
 
-    resetVariables(); 
+	win = gtk_application_window_new(GTK_APPLICATION(app)); 
+	gtk_window_set_title(GTK_WINDOW(win), "Tutorial"); 
+	gtk_window_set_default_size(GTK_WINDOW(win),  1920, 1080); 
+
+	box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0); 
+	gtk_box_set_homogeneous(GTK_BOX(box), TRUE); 
+	gtk_window_set_child(GTK_WINDOW(win), box); 
+
+	label = gtk_label_new("hello, Disbanded");
+
+	btn = gtk_button_new_with_label("Close"); 
+	g_signal_connect(btn, "clicked", G_CALLBACK(click_cb), win);
+
+	gtk_box_append(GTK_BOX(box), label); 
+	gtk_box_append(GTK_BOX(box), btn); 
+
+	gtk_window_present(GTK_WINDOW(win)); 
+}
 
 
-	char greet[128]; 
-
-	char buffer[100]; 
+int main (int argc, char **argv) {
+	GtkApplication *app; 
+	int stat; 
 	
-	while (!WindowShouldClose()) {
+	app = gtk_application_new("ca.alderautomation.CharacterGen", G_APPLICATION_DEFAULT_FLAGS); 
+	g_signal_connect(app, "activate", G_CALLBACK(app_activate), NULL); 
+	stat = g_application_run (G_APPLICATION (app), argc, argv); 
+	g_object_unref(app); 
 
-		// Update Logic 
-		if (UserProvidedNameBTNPressed) {
-			ShowNameInput = true; 
-			
-		}
-
-		if (RandomNameBtnPressed) {
-			RandomizeName = true; 
-		}
-
-		BeginDrawing(); 
-
-            ClearBackground(GetColor(GuiGetStyle(DEFAULT, BACKGROUND_COLOR))); 
-
-            // raygui: controls drawing
-            //----------------------------------------------------------------------------------
-            GuiLabel((Rectangle){ 48, 20, 400, 40 }, "Welcome Adventurer! Would you like to provide a name or be given a name?");
-
-			if (ShowNameInput) {
-				GuiDisable(); 
-				RandomNameBtnPressed = GuiButton((Rectangle){ 224, 50, 120, 24 }, "Give me a Name"); 
-				GuiEnable(); 
-
-				GuiLabel((Rectangle){48, 90, 200, 24}, "Please enter your name: ");
-				if (GuiTextBox((Rectangle){224, 90, 200, 24}, name, sizeof(name), editName)) {
-					editName = !editName; 
-				} 
-
-				if (GuiButton((Rectangle){48, 120, 120, 24}, "Confirm")) {
-					strcpy(greet, "Hello, "); 
-					editName = false; 
-					nameConfirmed = true; 
-
-					strcat(greet, name); 
-				}
-			} else {
-				RandomNameBtnPressed = GuiButton((Rectangle){ 224, 50, 120, 24 }, "Give me a Name"); 
-			}
-
-			if (RandomizeName) {
-				GuiDisable(); 
-				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
-				GuiEnable(); 
-
-				FILE *readFilePtr = fopen("./names.txt", "r"); 
-
-				if (readFilePtr == NULL) {
-					printf("failed to open names.txt"); 
-
-					return 1; 
-				}
-
-				for (int i = 0 ; i < randomName+1; i ++ ){
-					
-					fgets(buffer, sizeof(buffer), readFilePtr); 
-
-					if (i == randomName) {
-						strcpy(name, buffer); 
-					}
-				}
-
-				fclose(readFilePtr); 
-
-				strcpy(greet, "Hello, "); 
-				nameConfirmed = true;
-
-				strcat(greet, name); 
-			} else {
-				UserProvidedNameBTNPressed = GuiButton((Rectangle){ 48, 50, 120, 24 }, "Own Name"); 
-			}
-
-
-			if (nameConfirmed) {
-	            GuiLabel((Rectangle){ 48, 150, 120, 24 }, greet);
-    	        GuiLabel((Rectangle){ 48, 180, 168, 24 }, "Here are your current stats: ");
-        	    GuiLabel((Rectangle){ 48, 210, 120, 24 }, vitality);
-	            GuiLabel((Rectangle){ 48, 240, 120, 24 }, strength);
-    	        GuiLabel((Rectangle){ 48, 270, 120, 24 }, agility);
-        	    GuiLabel((Rectangle){ 48, 300, 120, 24 }, charisma);
-	            GuiLabel((Rectangle){ 48, 330, 120, 24 }, intelligence);
-    		    GuiLabel((Rectangle){ 48, 360, 120, 24 }, wisdom);
-            	GuiLabel((Rectangle){ 48, 390, 504, 32 }, "Would you like to Save this information to parchment? Or would you like to retry this process? ");
-            	SaveBTNPressed = GuiButton((Rectangle){ 48, 420, 120, 24 }, "Save"); 
-            	RetryBTNPressed = GuiButton((Rectangle){ 224, 420, 120, 24 }, "Retry"); 
-			}
-			
-			if (SaveBTNPressed) {
-				
-				name[strcspn(name, "\n")] = '\0';
-
-				char outFileName[100]; 
-				snprintf(outFileName, sizeof(outFileName), "Characters/%s.txt", name); 
-
-				FILE *writeFilePtr = fopen(outFileName, "w"); 
-
-				fprintf(writeFilePtr, "Name: %s\n", name); 
-				fprintf(writeFilePtr, "%s\n", vitality); 
-				fprintf(writeFilePtr, "%s\n", strength);
-				fprintf(writeFilePtr, "%s\n", agility);
-				fprintf(writeFilePtr, "%s\n", charisma);
-				fprintf(writeFilePtr, "%s\n", intelligence);
-				fprintf(writeFilePtr, "%s\n", wisdom);
-
-				fclose(writeFilePtr); 
-			}
-
-			if (RetryBTNPressed) {
-				resetVariables(); 
-			}
-
-		EndDrawing();
-	}
-
-	CloseWindow(); 
-
-	return 0; 
-
+	return stat; 
 }

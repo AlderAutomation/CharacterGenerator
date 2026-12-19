@@ -58,7 +58,6 @@ Would you like to provide a name or be given a name? </property>
         </child>
         <child>
           <object class="GtkLabel" id="nameLbl">
-            <property name="label">Hello, NAME</property>
             <property name="visible">False</property>
             <layout>
               <property name="column">0</property>

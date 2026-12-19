@@ -1,4 +1,6 @@
 #include <gtk/gtk.h>
+#include <string.h>
+
 
 typedef struct {
 	// UI structures 
@@ -22,11 +24,49 @@ typedef struct {
 } AppWidgets; 
 
 
+static void gen_stats(AppWidgets *widgets) {
+	int stat = g_random_int_range(8, 16); 
+	char stat_text[12];
+    snprintf(stat_text, sizeof(stat_text), "%d", stat);
+    gtk_label_set_text(widgets->vitality_lbl, stat_text);
+
+	stat = g_random_int_range(8, 16); 
+	snprintf(stat_text, sizeof(stat_text), "%d", stat);
+    gtk_label_set_text(widgets->strength_lbl, stat_text);
+
+	stat = g_random_int_range(8, 16); 
+	snprintf(stat_text, sizeof(stat_text), "%d", stat);
+    gtk_label_set_text(widgets->agility_lbl, stat_text);
+
+	stat = g_random_int_range(8, 16); 
+	snprintf(stat_text, sizeof(stat_text), "%d", stat);
+    gtk_label_set_text(widgets->charisma_lbl, stat_text);
+
+	stat = g_random_int_range(8, 16); 
+	snprintf(stat_text, sizeof(stat_text), "%d", stat);
+    gtk_label_set_text(widgets->intelligence_lbl, stat_text);
+
+	stat = g_random_int_range(8, 16); 
+	snprintf(stat_text, sizeof(stat_text), "%d", stat);
+    gtk_label_set_text(widgets->wisdom_lbl, stat_text);
+
+
+}
+
 // on click to auto generate name 
 static void on_generate_name_clicked (GtkButton *button, gpointer data) {
 	AppWidgets *widgets = data; 
 
-	gtk_label_set_text(widgets->name_lbl, "Hello, Billy"); 
+	char player_name[200]; 
+	char greeting[200]; 
+
+	strcpy(player_name, "Ainsly"); 
+
+	// generate random character stats
+	gen_stats(widgets); 
+
+	snprintf(greeting, sizeof(greeting), "Hello, %s", player_name); 
+	gtk_label_set_text(widgets->name_lbl, greeting); 
 	gtk_widget_set_visible(GTK_WIDGET(widgets->name_lbl), TRUE); 
 	gtk_widget_set_visible(GTK_WIDGET(widgets->stats_grid), TRUE); 
 }
@@ -42,9 +82,20 @@ static void activate(GtkApplication *app, gpointer data) {
 	// UI Features 
 	builder = gtk_builder_new_from_file("ui/character_generator.ui"); 
 	window = GTK_WINDOW(gtk_builder_get_object(builder, "appWindow")); 
+	// get needed layouts 
 	widgets->stats_grid = GTK_GRID(gtk_builder_get_object(builder, "statsGrid"));
+
+	// get needed buttons 
 	widgets->gen_name_btn = GTK_BUTTON(gtk_builder_get_object(builder, "giveNameBtn")); 
+
+	// get needed labels 
 	widgets->name_lbl = GTK_LABEL(gtk_builder_get_object(builder, "nameLbl")); 
+	widgets->vitality_lbl = GTK_LABEL(gtk_builder_get_object(builder, "vitalityLbl")); 
+	widgets->strength_lbl = GTK_LABEL(gtk_builder_get_object(builder, "strengthLbl"));
+	widgets->agility_lbl = GTK_LABEL(gtk_builder_get_object(builder, "agilityLbl"));
+	widgets->charisma_lbl = GTK_LABEL(gtk_builder_get_object(builder, "charismaLbl"));
+	widgets->intelligence_lbl = GTK_LABEL(gtk_builder_get_object(builder, "intelligenceLbl"));
+	widgets->wisdom_lbl = GTK_LABEL(gtk_builder_get_object(builder, "wisdomLbl"));
 
 	// set the window and app 
 	gtk_window_set_application(window, app); 

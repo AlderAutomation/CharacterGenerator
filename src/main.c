@@ -49,18 +49,43 @@ static void gen_stats(AppWidgets *widgets) {
 	stat = g_random_int_range(8, 16); 
 	snprintf(stat_text, sizeof(stat_text), "%d", stat);
     gtk_label_set_text(widgets->wisdom_lbl, stat_text);
+}
 
 
+static gboolean get_name_from_file(char *name, size_t size) {
+	int randomName = g_random_int_range(1, 19947);
+
+	FILE *readFilePtr = fopen("./names.txt", "r"); 
+
+	if (readFilePtr == NULL) {
+		printf("Failed to open file"); 
+	
+		return FALSE; 
+	}
+
+	for (int i = 0 ; i < randomName + 1 ; i ++ ) {
+		fgets(name, size, readFilePtr); 
+
+		if (i == randomName) {
+			break;  
+		}
+	}
+
+	fclose(readFilePtr); 
+
+	return TRUE; 
 }
 
 // on click to auto generate name 
 static void on_generate_name_clicked (GtkButton *button, gpointer data) {
 	AppWidgets *widgets = data; 
 
-	char player_name[200]; 
+	char player_name[200];   
 	char greeting[200]; 
 
-	strcpy(player_name, "Ainsly"); 
+	if (!get_name_from_file(player_name, sizeof(player_name))) {
+		return; 
+	}
 
 	// generate random character stats
 	gen_stats(widgets); 

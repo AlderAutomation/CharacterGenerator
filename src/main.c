@@ -81,7 +81,7 @@ static void on_generate_name_clicked (GtkButton *button, gpointer data) {
 	AppWidgets *widgets = data; 
 
 	char player_name[200];   
-	char greeting[200]; 
+	char greeting[220]; 
 
 	if (!get_name_from_file(player_name, sizeof(player_name))) {
 		return; 
@@ -96,6 +96,24 @@ static void on_generate_name_clicked (GtkButton *button, gpointer data) {
 	gtk_widget_set_visible(GTK_WIDGET(widgets->stats_grid), TRUE); 
 }
 
+
+static void on_provided_name_clicked (GtkButton *button, gpointer data) {
+	AppWidgets *widgets = data; 
+
+	char player_name[200]; 
+	char greeting[220]; 
+
+	// logic for name entry 
+	// placeholder name
+	snprintf(player_name, sizeof(player_name), "Gary Replace"); 
+
+	gen_stats(widgets); 
+
+	snprintf(greeting, sizeof(greeting), "Hello, %s", player_name); 
+	gtk_label_set_text(widgets->name_lbl, greeting); 
+	gtk_widget_set_visible(GTK_WIDGET(widgets->name_lbl), TRUE); 
+	gtk_widget_set_visible(GTK_WIDGET(widgets->stats_grid), TRUE); 
+}
 
 // main window
 static void activate(GtkApplication *app, gpointer data) {
@@ -112,6 +130,7 @@ static void activate(GtkApplication *app, gpointer data) {
 
 	// get needed buttons 
 	widgets->gen_name_btn = GTK_BUTTON(gtk_builder_get_object(builder, "giveNameBtn")); 
+	widgets->own_name_btn = GTK_BUTTON(gtk_builder_get_object(builder, "ownNameBtn")); 
 
 	// get needed labels 
 	widgets->name_lbl = GTK_LABEL(gtk_builder_get_object(builder, "nameLbl")); 
@@ -127,6 +146,7 @@ static void activate(GtkApplication *app, gpointer data) {
 	
 	// signals 
     g_signal_connect(widgets->gen_name_btn, "clicked", G_CALLBACK(on_generate_name_clicked), widgets); 
+	g_signal_connect(widgets->own_name_btn, "clicked", G_CALLBACK(on_provided_name_clicked), widgets); 
 
 	// show the window
 	gtk_window_present(window); 
